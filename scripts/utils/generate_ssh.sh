@@ -1,95 +1,110 @@
 #!/bin/bash
 # shellcheck disable=SC1091
 
+# Make sure GitHub accepts an SSH key from this machine (needed to push the dotfiles).
+# Does nothing when `ssh -T git@github.com` already works (existing key, ssh agent, ...).
+# Sourced by setup.sh and run by `dotfiles` -> Generate -> Generate SSH ("--skip" = don't
+# ask first), so it must `return`, never `exit`. Pattern from alrra/dotfiles.
+
 #==================================
 # Source utilities
 #==================================
 . "$HOME/.dotfiles/scripts/utils/utils.sh"
 
-setup() {
-    # Each host should have one ssh key for identifying itself
-    # So that if something happens to that host, we can revoke that key
-    # instead of revoking all keys within that host
-    local sshKeyFileName="$HOME/.ssh/dotfiles_$(uname)"
+# GitHub answers an authenticated `ssh -T` with exit code 1 (no shell access)
+github_ssh_works() {
+    ssh -T -o ConnectTimeout=10 git@github.com &>/dev/null
+    [ $? -eq 1 ]
+}
 
-    # If there is already a file with that
-    # name, generate another, unique, file name.
-    if [ -f "$sshKeyFileName" ]; then
-        sshKeyFileName="$(mktemp -u "$HOME/.ssh/dotfiles_$(uname)_XXXXX")"
+# One `Host github.com` block per key, so reruns don't duplicate it
+add_ssh_config() {
+    local key="$1"
+    local config="$HOME/.ssh/config"
+
+    touch "$config" && chmod 600 "$config"
+    if grep -qF "IdentityFile $key" "$config"; then
+        print_success "ssh config already uses $key"
+        return 0
     fi
 
-    # Start generating
-    generate_ssh_key "$sshKeyFileName"
-    add_ssh_configs "$sshKeyFileName"
-    copy_pubkey "${sshKeyFileName}.pub"
+    {
+        printf '\nHost github.com\n'
+        printf '  IdentityFile %s\n' "$key"
+        printf '  IdentitiesOnly yes\n'
+        printf '  AddKeysToAgent yes\n'
+        if [ "$(uname)" = "Darwin" ]; then
+            printf '  UseKeychain yes\n'
+        fi
+    } >>"$config"
+    print_result $? "Add github.com to the ssh config"
 }
 
-generate_ssh_key() {
-    print_title "Generate SSH Key"
-    ask "SSH Credential E-Mail: "
-    printf "\n"
-    ssh-keygen -t ed25519 -C "$(get_answer)" -f "$1"
-
-    print_result $? "Generate SSH keys (ed25519)"
-}
-
-add_ssh_configs() {
-    print_title "Add SSH Configs"
-    local os="$(uname)"
-
-    # Check if the OS is Darwin (macOS)
-    if [ "$os" == "Darwin" ]; then
-        printf "%s\n" \
-            "Host *" \
-            "  AddKeysToAgent yes" \
-            "  UseKeychain yes" \
-            "  IdentityFile $1" \
-            "  LogLevel ERROR" >>~/.ssh/config
-
-    # Check if the OS is Linux
-    elif [ "$os" == "Linux" ]; then
-        printf "%s\n" \
-            "Host *" \
-            "  IdentityFile $1" \
-            "  LogLevel ERROR" >>~/.ssh/config
-
-    # Exit if not supported OS
-    else
-        print_error "Could not create SSH config for $os"
-    fi
-
-    print_result $? "Add SSH configs"
-}
-
-copy_pubkey() {
-    print_title "Public Key Management"
-
+copy_public_key() {
     if cmd_exists "pbcopy"; then
         pbcopy <"$1"
-        print_result $? "Copy public SSH key to clipboard"
-
+    elif cmd_exists "wl-copy"; then
+        wl-copy <"$1"
     elif cmd_exists "xclip"; then
-        xclip -selection clip <"$1"
-        print_result $? "Copy public SSH key to clipboard"
-
+        xclip -selection clipboard <"$1"
     else
-        print_warning "Please copy the public SSH key ($1) to clipboard"
+        return 1
     fi
 }
 
-main() {
-    print_section "SSH Setup"
+generate_ssh() {
+    local key
+    key="$HOME/.ssh/dotfiles_$(uname)"
 
-    if [ ! "$@" ]; then
-        ask_for_confirmation "Do you want to setup SSH?"
-        printf "\n"
+    print_title "GitHub SSH key"
+
+    if github_ssh_works; then
+        print_success "GitHub accepts an SSH key from this machine"
+        return 0
+    fi
+
+    if [ "${1:-}" != "--skip" ]; then
+        ask_for_confirmation "GitHub does not accept an SSH key from this machine. Set one up?"
         if ! answer_is_yes; then
             print_warning "Skipped SSH setup"
-            return
+            return 0
         fi
     fi
 
-    setup
+    mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+
+    if [ -f "$key" ]; then
+        print_success "Using existing key $key"
+    else
+        ssh-keygen -t ed25519 -C "$USER@$(hostname -s)" -f "$key"
+        print_result $? "Generate SSH key (ed25519)" || return 1
+    fi
+    [ -f "$key.pub" ] || ssh-keygen -y -f "$key" >"$key.pub"
+
+    if [ "$(uname)" = "Darwin" ]; then
+        ssh-add --apple-use-keychain "$key" &>/dev/null
+    fi
+    add_ssh_config "$key"
+
+    if copy_public_key "$key.pub"; then
+        print_success "Public key copied to the clipboard"
+    else
+        print_warning "Copy the public key below"
+    fi
+    printf '\n%s\n\n' "$(<"$key.pub")"
+
+    print_warning "Add it at https://github.com/settings/ssh/new"
+    open_dir "https://github.com/settings/ssh/new"
+    ask "Press Enter once the key is added to GitHub "
+
+    until github_ssh_works; do
+        ask_for_confirmation "GitHub does not accept the key yet. Try again?"
+        if ! answer_is_yes; then
+            print_warning "Skipped. Run 'dotfiles' -> Generate -> Generate SSH later"
+            return 0
+        fi
+    done
+    print_success "GitHub accepts the SSH key"
 }
 
-main "$@"
+generate_ssh "$@"

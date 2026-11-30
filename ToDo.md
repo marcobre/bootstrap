@@ -111,10 +111,14 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
   - writes `GPG_TTY` to `~/.config/bash/.bash.local` and `~/.config/fish/fish.local`, which are never sourced (should be `~/.bash.local` and `~/.config/fish/local.fish`)
   - uses an undefined `$uname` in the key UID
   - uses GNU-only `cut --delimiter`, which fails on macOS
-- [ ] **`generate_ssh.sh` and `generate_gpg.sh` misread their arguments.** `[ ! "$@" ]`
-  breaks with more than one argument.
-- [ ] **`generate_ssh.sh` duplicates SSH config.** It appends a `Host *` block to
+- [ ] **`generate_gpg.sh` misreads its arguments.** `[ ! "$@" ]` breaks with more than one
+  argument. (`generate_ssh.sh` was rewritten, see below.)
+- [x] **`generate_ssh.sh` duplicates SSH config.** It appends a `Host *` block to
   `~/.ssh/config` on every run.
+  *Fixed: rewritten after alrra/dotfiles' `set_github_ssh_key.sh`. It does nothing when
+  `ssh -T git@github.com` already works. Otherwise it reuses or creates `~/.ssh/dotfiles_<OS>`,
+  adds one `Host github.com` block (only once), copies the public key, opens GitHub's key page and
+  retries the check. Enabled in `setup.sh` after the git credentials step.*
 - [x] **`init_dotfile_repo.sh` resolves its path wrong and exits.** It runs `cd ../../`
   relative to the cwd, and `exit 1` would kill the parent setup if it were sourced.
   *Fixed: rewritten (uses `git -C`, `return`, fetch over https, push url over SSH) and enabled in
@@ -224,7 +228,7 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
 - [ ] **Menu actions end the script with `exit 0`** (Directory, Edit) instead of returning to the menu.
 - [ ] **Help cheat sheets are stale** (`alacritty.txt`, `yabai.txt`, `neovim.txt`): the setup uses
   Ghostty/kitty now. Update or replace them.
-- [ ] **Generate → SSH/GPG are broken or risky** (see `generate_ssh.sh` / `generate_gpg.sh` above).
+- [ ] **Generate → GPG is broken** (see `generate_gpg.sh` above). Generate → SSH works now.
 - [ ] **After the tarball is turned into a clone, stale files from older downloads show up as new
   files in Push Configs** (e.g. removed themes). Deselect them or delete the files.
 
@@ -235,9 +239,9 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
 - [x] **README Post-Installation adds the wrong git remote** (`git@github.com:marcobre/.dotfiles.git`,
   a different, existing repo; `git reset --hard origin/main` would replace the dotfiles with it) and
   is missing `cd ~/.dotfiles`. *Fixed: the setup creates the clone itself; the README describes it.*
-- [ ] **README feature list says there are post-install scripts for `git`, `ssh` and `gpg`.** ssh and
-  gpg are disabled in `setup.sh` (only reachable via the `dotfiles` menu), and `generate_gpg.sh` is
-  broken (see Shared). Fix the scripts or reword the feature.
+- [ ] **README feature list says there are post-install scripts for `git`, `ssh` and `gpg`.** `git`
+  and `ssh` run during the setup now. gpg is disabled in `setup.sh` (only reachable via the
+  `dotfiles` menu) and `generate_gpg.sh` is broken (see Shared). Fix the script or reword the feature.
 - [ ] **README has no Alpine install section**, although `setup.sh` supports Alpine.
 - [ ] **README screenshot caption says "spaceship prompt"** (the setup uses Starship) and mentions
   neofetch. Replace together with the new screenshot.
@@ -329,7 +333,10 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
   keep the bootstrap scripts elsewhere, e.g. `~/.bootstrap`) so the configs can be private and the
   bootstrap can stay public. Needs every hardcoded `$HOME/.dotfiles/{scripts,system,bin}` path, the
   symlink lines, the README and the one-liners changed.
-- [ ] **Re-enable `generate_ssh.sh`** in `setup.sh` (fix it first, see the P2 items) so a fresh
-  machine gets a key for pushing. For now an existing key is used.
+- [x] **Re-enable `generate_ssh.sh`** so a fresh machine gets a key for pushing.
+  *Done: rewritten and enabled in `setup.sh` (see the P2 item).*
 - [ ] **Add a push/pull option for the whole bootstrap repo** to the `dotfiles` Sync menu. Today
   Push Configs only handles `config/`; changes to `scripts/`, `system/` and `bin/` need a manual commit.
+- [ ] **Lint workflow.** Run shellcheck (and a markdown lint) in GitHub Actions on every push, as
+  alrra/dotfiles does (`.github/workflows/macos.yml`, `scripts/lint/`), to catch regressions in the
+  shell scripts. Today the shellcheck baseline (23 warnings) is only checked by hand.

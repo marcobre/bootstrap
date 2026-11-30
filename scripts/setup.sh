@@ -277,8 +277,9 @@ main() {
   # Ask for git credentials
   . "$HOME/.dotfiles/scripts/utils/generate_git_creds.sh"
 
-  # Ask for SSH (Disabled since I started using another method)
-  #. "$HOME/.dotfiles/scripts/utils/generate_ssh.sh"
+  # Make sure GitHub accepts an SSH key from this machine (needed to push the dotfiles).
+  # Does nothing when `ssh -T git@github.com` already works.
+  . "$HOME/.dotfiles/scripts/utils/generate_ssh.sh"
 
   # Ask for GPG (Disabled since I started using another method)
   #. "$HOME/.dotfiles/scripts/utils/generate_gpg.sh"
