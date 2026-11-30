@@ -4,7 +4,6 @@
 # Variables
 #==================================
 declare GITHUB_REPOSITORY="marcobre/bootstrap"
-declare DOTFILES_ORIGIN="git@github.com:$GITHUB_REPOSITORY.git"
 declare DOTFILES_TARBALL_URL="https://github.com/$GITHUB_REPOSITORY/tarball/main"
 declare DOTFILES_UTILS_URL="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/scripts/utils/utils.sh"
 
@@ -50,6 +49,15 @@ download() {
 
 download_dotfiles() {
   local tmpFile=""
+
+  # Already a git clone (see init_dotfile_repo.sh): update it instead of extracting
+  # the archive, which would overwrite local changes to the configs.
+  if [ -d "$DOTFILES_DIR/.git" ]; then
+    print_title "Update dotfiles repository"
+    execute "git -C '$DOTFILES_DIR' pull -q --rebase --autostash" "Pull latest dotfiles" ||
+      print_warning "Could not update $DOTFILES_DIR, continuing with the current files"
+    return 0
+  fi
 
   print_title "Download and extract archive"
   tmpFile="$(mktemp /tmp/XXXXX)"
@@ -263,6 +271,9 @@ main() {
   # Start installation
   . "$HOME/.dotfiles/system/$(get_os)/install.sh"
 
+  # Make ~/.dotfiles a git clone so the `dotfiles` command can pull and push the configs
+  . "$HOME/.dotfiles/scripts/utils/init_dotfile_repo.sh"
+
   # Ask for git credentials
   . "$HOME/.dotfiles/scripts/utils/generate_git_creds.sh"
 
@@ -271,11 +282,6 @@ main() {
 
   # Ask for GPG (Disabled since I started using another method)
   #. "$HOME/.dotfiles/scripts/utils/generate_gpg.sh"
-
-  # Link to original repository and update contents of dotfiles
-  #    if [ "$(git config --get remote.origin.url)" != "$DOTFILES_ORIGIN" ]; then
-  #        . "$HOME/.dotfiles/scripts/utils/init_dotfile_repo.sh '$DOTFILES_ORIGIN'"
-  #    fi
 
   # Ask for restart
   . "$HOME/.dotfiles/scripts/utils/restart.sh"

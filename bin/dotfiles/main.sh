@@ -113,40 +113,168 @@ df_sub_generate() {
   fi
 }
 
+#==================================
+# Sync (~/.dotfiles is a git clone, see scripts/utils/init_dotfile_repo.sh)
+# Push only ever touches config/
+#==================================
+DF_DIR="$HOME/.dotfiles"
+
+df_git() {
+  git -C "$DF_DIR" "$@"
+}
+
+df_is_repo() {
+  if [ ! -d "$DF_DIR/.git" ]; then
+    print_warning "$DF_DIR is not a git repository (choose Initialize Repo)"
+    return 1
+  fi
+}
+
+# Changed files under config/ (modified, deleted, new), one path per line
+df_changed_config() {
+  local entry
+  df_git -c core.quotepath=off status --porcelain -z --untracked-files=all -- config |
+    while IFS= read -r -d '' entry; do
+      printf '%s\n' "${entry:3}"
+    done
+}
+
+# Sets DF_AHEAD / DF_BEHIND relative to origin/main (after a fetch)
+df_ahead_behind() {
+  local counts
+  df_git fetch -q origin || return 1
+  counts=$(df_git rev-list --left-right --count 'HEAD...@{u}' 2>/dev/null)
+  DF_AHEAD="${counts%%[[:space:]]*}"
+  DF_BEHIND="${counts##*[[:space:]]}"
+  DF_AHEAD="${DF_AHEAD:-0}"
+  DF_BEHIND="${DF_BEHIND:-0}"
+}
+
+df_push_now() {
+  if df_git push origin main; then
+    print_success "Pushed to origin/main"
+  else
+    print_error "Push failed. The commit is kept locally, fix the SSH key and choose Push again"
+  fi
+}
+
+df_sync_status() {
+  local changed other
+  df_is_repo || return 0
+
+  if df_ahead_behind; then
+    printf "  origin/main: %s commit(s) ahead, %s behind\n" "$DF_AHEAD" "$DF_BEHIND"
+  else
+    print_warning "Could not reach the remote"
+  fi
+
+  changed=$(df_changed_config)
+  if [ -z "$changed" ]; then
+    print_success "No changed files in config/"
+  else
+    print_title "Changed files in config/"
+    printf '%s\n' "$changed" | sed 's/^/    /'
+  fi
+
+  other=$(df_git status --porcelain -- . ':!config')
+  if [ -n "$other" ]; then
+    print_warning "Changes outside config/ are not part of Push:"
+    printf '%s\n' "$other" | sed 's/^/    /'
+  fi
+}
+
+df_sync_pull() {
+  df_is_repo || return 0
+  if df_git pull --rebase --autostash; then
+    print_success "Dotfiles are up to date (new config files need Generate > Generate Symlinks)"
+  else
+    print_error "Pull failed, check 'git -C $DF_DIR status'"
+  fi
+}
+
+df_sync_push() {
+  local files=() picked=() file selected default_msg msg
+
+  df_is_repo || return 0
+  if ! df_ahead_behind; then
+    print_error "Could not reach the remote"
+    return 0
+  fi
+  if [ "$DF_BEHIND" -gt 0 ]; then
+    print_warning "origin/main has $DF_BEHIND newer commit(s), choose Pull first"
+    return 0
+  fi
+
+  while IFS= read -r file; do
+    [ -n "$file" ] && files+=("$file")
+  done < <(df_changed_config)
+
+  if [ "${#files[@]}" -eq 0 ]; then
+    if [ "$DF_AHEAD" -gt 0 ]; then
+      print_warning "No changed config files, but $DF_AHEAD commit(s) are not pushed yet"
+      gum confirm "Push them to origin/main?" && df_push_now
+    else
+      print_success "Nothing to push"
+    fi
+    return 0
+  fi
+
+  # Everything is preselected. Deselect machine specific changes, e.g. include lines
+  # that another app (Scene, ...) added to a linked config file.
+  selected=$(gum choose --no-limit --height 15 \
+    --header "Files to commit (space: toggle, enter: confirm)" \
+    --selected "$(IFS=,; echo "${files[*]}")" \
+    "${files[@]}") || return 0
+  while IFS= read -r file; do
+    [ -n "$file" ] && picked+=("$file")
+  done <<<"$selected"
+  if [ "${#picked[@]}" -eq 0 ]; then
+    print_warning "Nothing selected"
+    return 0
+  fi
+
+  print_title "Changes"
+  df_git diff -- "${picked[@]}"
+  for file in "${picked[@]}"; do
+    df_git ls-files --error-unmatch -- "$file" &>/dev/null || printf "  new file: %s\n" "$file"
+  done
+
+  gum confirm "Commit and push ${#picked[@]} file(s) to origin/main?" || {
+    print_warning "Cancelled"
+    return 0
+  }
+
+  default_msg="Update dotfiles from $(hostname -s)"
+  msg=$(gum input --value "$default_msg" --placeholder "Commit message") || return 0
+  msg="${msg:-$default_msg}"
+
+  if df_git add -A -- "${picked[@]}" && df_git commit -q -m "$msg" -- "${picked[@]}"; then
+    df_push_now
+  else
+    print_error "Commit failed"
+  fi
+}
+
 df_sub_sync() {
-  OPT_1="Initialize Repo"
-  OPT_2="Set Upstream"
-  OPT_3="Pull From Repo"
+  OPT_1="Status"
+  OPT_2="Pull"
+  OPT_3="Push Configs"
+  OPT_4="Initialize Repo"
   OPT_0="Back"
-  CHOICE=$(gum choose --height 10 "$OPT_1" "$OPT_2" "$OPT_3" "$OPT_0")
+  CHOICE=$(gum choose --height 10 "$OPT_1" "$OPT_2" "$OPT_3" "$OPT_4" "$OPT_0")
 
   if [ "$CHOICE" == "$OPT_1" ]; then
-    if ! is_git_repository; then
-      cd "$HOME/.dotfiles" || exit 1
-      git init
-    else
-      print_warning "Git repository already initialized"
-    fi
-
+    df_sync_status
+    df_sub_sync
   elif [ "$CHOICE" == "$OPT_2" ]; then
-    if ! repo_has_remote_url; then
-      print_question "Paste your dotfiles repo\n"
-      GIT_ORIGIN=$(gum input --placeholder "git@github.com:marcobre/.dotfiles.git")
-      git remote add origin "$GIT_ORIGIN"
-    else
-      print_warning "Git repository already has remote url"
-    fi
-
+    df_sync_pull
+    df_sub_sync
   elif [ "$CHOICE" == "$OPT_3" ]; then
-    if ! is_git_repository; then
-      print_warning "Not a git repository"
-    else
-      git fetch --all 1>/dev/null &&
-        git stash >/dev/null &&
-        git pull &&
-        git pop >/dev/null
-    fi
-
+    df_sync_push
+    df_sub_sync
+  elif [ "$CHOICE" == "$OPT_4" ]; then
+    bash "$DF_DIR/scripts/utils/init_dotfile_repo.sh"
+    df_sub_sync
   elif [ "$CHOICE" == "$OPT_0" ]; then
     df_main
   fi
@@ -188,4 +316,7 @@ main() {
   df_main
 }
 
-main
+# Only run the menu when executed, so the functions can be sourced for testing
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  main
+fi

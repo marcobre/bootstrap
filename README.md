@@ -86,30 +86,17 @@ bash -c "$(wget --no-cache -qO - https://raw.githubusercontent.com/marcobre/boot
 ```
 
 ## Post-Installation
+At the end of the setup, `~/.dotfiles` becomes a git clone of this repository (fetch over https, push over SSH to `git@github.com:marcobre/bootstrap.git`). There is nothing to do manually. Pushing needs an SSH key that is registered with GitHub.
 
-Optionally, if you want to set upstream with this repository, you can run the following command.
-
-```bash
-# Initialize git repository
-git init
-
-# Add this repository as remote
-git remote add origin git@github.com:marcobre/.dotfiles.git
-
-# Fetch the main branch
-git fetch origin main
-
-# Reset the dotfiles folder and replace with main branch
-git reset --hard origin/main
-```
-
+Running the one-liner again updates the clone (`git pull --rebase --autostash`) instead of extracting the archive, so local changes to the configs are kept.
 ## Using Dotfiles
-
 After installing the dotfiles, you can pretty much start using these configurations right away.
-
-- All changes to configuration files will be recognized by git as modified within dotfiles folder except for the config files created with `.local` suffix.
-- You can use `dotfiles` command for dotfile manager script for running maintenance commands.
-
+- The configs are symlinked from `~/.dotfiles/config`, so every change to a config file is a git change in `~/.dotfiles`, except for the config files created with `.local` suffix.
+- The `dotfiles` command starts the dotfile manager script for running maintenance commands. Its **Sync** menu has
+  - **Status**: changed files in `config/` and how far the clone is ahead of or behind GitHub
+  - **Pull**: update from GitHub
+  - **Push Configs**: pick the changed files in `config/`, review the diff, confirm, then commit and push to `main`. Nothing outside `config/` is pushed
+  - **Initialize Repo**: turn `~/.dotfiles` into a git clone (for machines that were set up before this existed)
 ## Making Your Own Dotfiles
 
 If you want to create your own dotfiles based on my configuration, you should

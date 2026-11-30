@@ -115,8 +115,10 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
   breaks with more than one argument.
 - [ ] **`generate_ssh.sh` duplicates SSH config.** It appends a `Host *` block to
   `~/.ssh/config` on every run.
-- [ ] **`init_dotfile_repo.sh` resolves its path wrong and exits.** It runs `cd ../../`
+- [x] **`init_dotfile_repo.sh` resolves its path wrong and exits.** It runs `cd ../../`
   relative to the cwd, and `exit 1` would kill the parent setup if it were sourced.
+  *Fixed: rewritten (uses `git -C`, `return`, fetch over https, push url over SSH) and enabled in
+  `setup.sh`, which now also pulls instead of extracting the archive when `~/.dotfiles` is a repo.*
 - [ ] **Two utils helpers check the wrong thing:**
   - `utils_macos.sh` → `yarn_install` checks the misspelled `$FORPACKAGEMULA`
   - `utils_ubuntu.sh` → `cargo_install` checks `snap_installed` instead of cargo
@@ -210,20 +212,29 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
 - [ ] **"Custom Selection" is a no-op placeholder.**
 
 ### `bin/dotfiles/main.sh` (`dotfiles` command)
-- [ ] **Sync → Pull runs `git pop`,** which doesn't exist (should be `git stash pop`).
-- [ ] **Sync actions run git in the cwd instead of `~/.dotfiles`.**
-- [ ] **The upstream placeholder points to `marcobre/.dotfiles`** (should be `marcobre/bootstrap`).
+- [x] **Sync → Pull runs `git pop`,** which doesn't exist (should be `git stash pop`).
+- [x] **Sync actions run git in the cwd instead of `~/.dotfiles`.**
+- [x] **The upstream placeholder points to `marcobre/.dotfiles`** (should be `marcobre/bootstrap`).
+  *Fixed: Sync was rewritten (Status, Pull, Push Configs, Initialize Repo). Push only touches
+  `config/`, lets you pick the files, shows the diff and asks before committing to `main`.*
 - [ ] **"CD Into Directory" can't work,** because the script runs in a child bash.
 - [ ] **`get_os` only handles macos and ubuntu.**
+- [ ] **Edit → Compare Changes calls the fish function `gd`,** which doesn't exist in this repo
+  (Sync → Status and Push Configs show the changes now). Edit → Launch In Editor hardcodes `code`.
+- [ ] **Menu actions end the script with `exit 0`** (Directory, Edit) instead of returning to the menu.
+- [ ] **Help cheat sheets are stale** (`alacritty.txt`, `yabai.txt`, `neovim.txt`): the setup uses
+  Ghostty/kitty now. Update or replace them.
+- [ ] **Generate → SSH/GPG are broken or risky** (see `generate_ssh.sh` / `generate_gpg.sh` above).
+- [ ] **After the tarball is turned into a clone, stale files from older downloads show up as new
+  files in Push Configs** (e.g. removed themes). Deselect them or delete the files.
 
 ## P3 — Cosmetic, stale and WIP platforms
 
 ### README / docs
 - [x] **README WSL one-liner used `marcobre/.dotfiles`** (404). *Fixed: `marcobre/bootstrap`.*
-- [ ] **README Post-Installation adds the wrong git remote** (`git@github.com:marcobre/.dotfiles.git`,
+- [x] **README Post-Installation adds the wrong git remote** (`git@github.com:marcobre/.dotfiles.git`,
   a different, existing repo; `git reset --hard origin/main` would replace the dotfiles with it) and
-  is missing `cd ~/.dotfiles`. Deferred: revisit when this repo becomes the source for all configs
-  (instead of the `config/` folder).
+  is missing `cd ~/.dotfiles`. *Fixed: the setup creates the clone itself; the README describes it.*
 - [ ] **README feature list says there are post-install scripts for `git`, `ssh` and `gpg`.** ssh and
   gpg are disabled in `setup.sh` (only reachable via the `dotfiles` menu), and `generate_gpg.sh` is
   broken (see Shared). Fix the scripts or reword the feature.
@@ -310,3 +321,15 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
   `config/blender`, `config/zsh/arasaka`.
 - [ ] **`is_remote_execution()` in `scripts/setup.sh` is unused.**
 - [ ] **`aur_install` (aura) in `utils_arch.sh` is unused.**
+
+---
+
+## Ideas (later)
+- [ ] **Separate, private config repo.** Move `config/` into its own repo (clone it to `~/.dotfiles`,
+  keep the bootstrap scripts elsewhere, e.g. `~/.bootstrap`) so the configs can be private and the
+  bootstrap can stay public. Needs every hardcoded `$HOME/.dotfiles/{scripts,system,bin}` path, the
+  symlink lines, the README and the one-liners changed.
+- [ ] **Re-enable `generate_ssh.sh`** in `setup.sh` (fix it first, see the P2 items) so a fresh
+  machine gets a key for pushing. For now an existing key is used.
+- [ ] **Add a push/pull option for the whole bootstrap repo** to the `dotfiles` Sync menu. Today
+  Push Configs only handles `config/`; changes to `scripts/`, `system/` and `bin/` need a manual commit.
