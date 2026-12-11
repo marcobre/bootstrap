@@ -52,7 +52,7 @@ theme = hackerman
 
 font-family = FiraCode Nerd Font Mono
 
-font-size = 16
+font-size = 13
 
 font-feature = -calt, -liga, -dlig
 
