@@ -43,8 +43,8 @@ set -gx BAT_PAGER "less -RF"
 set -gx BAT_THEME "ansi"
 
 
-# Editor
-set -gx EDITOR "lvim"
+# Editor (nv is an alias from aliases.bash)
+set -gx EDITOR "nv"
 
 # FZF
 set -gx FZF_DEFAULT_COMMAND 'rg --files --no-ignore --hidden --follow --glob "!.git/*"'

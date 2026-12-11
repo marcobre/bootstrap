@@ -223,8 +223,11 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
   `config/`, lets you pick the files, shows the diff and asks before committing to `main`.*
 - [ ] **"CD Into Directory" can't work,** because the script runs in a child bash.
 - [ ] **`get_os` only handles macos and ubuntu.**
-- [ ] **Edit → Compare Changes calls the fish function `gd`,** which doesn't exist in this repo
-  (Sync → Status and Push Configs show the changes now). Edit → Launch In Editor hardcodes `code`.
+- [x] **Edit → Compare Changes calls the fish function `gd`,** which doesn't exist in this repo.
+  Edit → Launch In Editor hardcodes `code`.
+  *Fixed: Compare Changes lists the changed files in `config/`, shows `git diff HEAD -- config`
+  (through delta where installed) and lists new files. Launch In Editor opens `~/.dotfiles` in
+  `$EDITOR` (aliases from `~/.config/bash/aliases.bash` are loaded, so `EDITOR=nv` works).*
 - [ ] **Menu actions end the script with `exit 0`** (Directory, Edit) instead of returning to the menu.
 - [ ] **Help cheat sheets are stale** (`alacritty.txt`, `yabai.txt`, `neovim.txt`): the setup uses
   Ghostty/kitty now. Update or replace them.
@@ -340,3 +343,12 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
 - [ ] **Lint workflow.** Run shellcheck (and a markdown lint) in GitHub Actions on every push, as
   alrra/dotfiles does (`.github/workflows/macos.yml`, `scripts/lint/`), to catch regressions in the
   shell scripts. Today the shellcheck baseline (23 warnings) is only checked by hand.
+
+- [ ] **Install `git-delta` on Ubuntu, Arch and Alpine.** `config/git/config` sets `core.pager = delta`,
+  but only the macOS package list installs it (`git-delta`); elsewhere git silently falls back to the
+  normal pager. Check the package name and availability per distro before adding (read-only lookups,
+  like for the other packages).
+- [x] **`EDITOR` differed per shell** (zsh `nv`, bash/fish `lvim`, which the setup doesn't install).
+  *Fixed: all three shells use `nv` (alias for `NVIM_APPNAME=nvim-lazyvim nvim`, from
+  `aliases.bash`). Because it is an alias, tools that start `$EDITOR` without a shell (e.g.
+  `sudoedit`) can't resolve it; `git` uses its own `core.editor`.*

@@ -56,6 +56,52 @@ df_sub_dir() {
   fi
 }
 
+# Show what changed in config/ (the part Push Configs would commit): the changed files,
+# the diff of tracked files (through delta where installed) and new files, which have no diff
+df_compare() {
+  local changed new_files file
+  df_is_repo || return 0
+
+  changed=$(df_changed_config)
+  if [ -z "$changed" ]; then
+    print_success "No changed files in config/"
+    return 0
+  fi
+
+  print_title "Changed files in config/"
+  printf '%s\n' "$changed" | sed 's/^/    /'
+
+  df_git diff HEAD -- config
+
+  new_files=$(df_git ls-files --others --exclude-standard -- config)
+  if [ -n "$new_files" ]; then
+    print_title "New files (not tracked yet)"
+    while IFS= read -r file; do
+      printf '    %s\n' "$file"
+    done <<<"$new_files"
+  fi
+}
+
+# Open ~/.dotfiles in $EDITOR. Aliases from the shared aliases file are loaded, because
+# this script runs in its own bash and EDITOR may be an alias (zsh sets EDITOR="nv").
+df_launch_editor() {
+  local editor="${EDITOR:-}"
+
+  shopt -s expand_aliases
+  [ -f "$HOME/.config/bash/aliases.bash" ] && . "$HOME/.config/bash/aliases.bash"
+
+  if [ -z "$editor" ]; then
+    print_warning "EDITOR is not set. Set it in your shell config, e.g. export EDITOR=nvim"
+    return 1
+  elif ! command -v "${editor%% *}" &>/dev/null; then
+    print_warning "EDITOR is '$editor', but that command was not found"
+    return 1
+  fi
+
+  printf "  Launching .dotfiles project in %s\n" "$editor"
+  eval "$editor \"\$HOME/.dotfiles\""
+}
+
 df_sub_edit() {
   OPT_1="Compare Changes"
   OPT_2="Launch In Editor"
@@ -63,18 +109,11 @@ df_sub_edit() {
   CHOICE=$(gum choose --height 10 "$OPT_1" "$OPT_2" "$OPT_0")
 
   if [ "$CHOICE" == "$OPT_1" ]; then
-    printf "  Comparing config changes with upstream\n"
-    current_dir=$(pwd)
-    cd ~/.dotfiles &&
-      fish <<'END_FISH'
-	gd
-END_FISH
-    cd "$current_dir" || exit 1
-    exit 0
+    df_compare
+    df_sub_edit
   elif [ "$CHOICE" == "$OPT_2" ]; then
-    printf "  Launching .dotfiles project in code editor\n"
-    code ~/.dotfiles
-    exit 0
+    df_launch_editor && exit 0
+    df_sub_edit
   elif [ "$CHOICE" == "$OPT_0" ]; then
     df_main
   fi
