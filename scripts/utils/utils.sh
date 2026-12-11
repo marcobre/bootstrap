@@ -92,20 +92,34 @@ ask_for_sudo() {
 }
 
 answer_is_yes() {
-    [[ "$REPLY" =~ ^[Yy]$ ]] \
+    [[ "$REPLY" =~ ^[[:space:]]*([Yy]|[Yy][Ee][Ss])[[:space:]]*$ ]] \
         && return 0 \
         || return 1
 }
 
+# Throw away keys typed while a long step was running (e.g. an Enter pressed during a
+# slow install, or an arrow key's escape sequence), so they can't answer the next prompt.
+# `stty min 0 time 1` returns after 0.1s without input; bash 3.2 (macOS) has no `read -t 0.1`.
+flush_input() {
+    [ -t 0 ] || return 0
+    local old
+    old="$(stty -g 2>/dev/null)" || return 0
+    stty -icanon -echo min 0 time 1 2>/dev/null
+    dd bs=1024 count=1 of=/dev/null 2>/dev/null
+    stty "$old" 2>/dev/null
+    return 0
+}
 ask() {
+    flush_input
     print_question "$1"
     read -r
 }
 
+# Reads a whole line (type y and Enter), so one stray key can't count as an answer
 ask_for_confirmation() {
+    flush_input
     print_question "$1 (y/n) "
-    read -r -n 1
-    printf "\n"
+    read -r
 }
 
 #==================================
