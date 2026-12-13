@@ -129,6 +129,11 @@ brew_install "Hack Nerd Font" "font-hack-nerd-font" "--cask"
 brew_install "LocalSend" "localsend" "--cask"
 brew_install "Bitwarden" "bitwarden" "--cask"
 brew_install "aerospace" "nikitabobko/tap/aerospace" "--cask"
+# aerospace-scratchpad: the helper behind the cmd-shift-enter terminal scratchpad
+# (aerospace.toml calls `aerospace-scratchpad show ...`). Without it, every
+# keypress falls through to the `open -na Ghostty` fallback and spawns a new
+# window instead of toggling the existing one.
+brew_install "aerospace-scratchpad" "aerospace-scratchpad" "" "cristianoliveira/tap"
 
 #==================================
 # Brew MAS (AppStore Installations)

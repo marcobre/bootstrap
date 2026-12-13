@@ -138,6 +138,7 @@ BREW_TRUSTED_TAPS=(
     "d12frosted/emacs-plus"   # emacs-plus
     "teamookla/speedtest"     # speedtest
     "nikitabobko/tap"         # aerospace
+    "cristianoliveira/tap"    # aerospace-scratchpad
     "asmvik/formulae"         # yabai, skhd (formerly koekeishiya/formulae)
     "felixkratz/formulae"     # sketchybar
 )
