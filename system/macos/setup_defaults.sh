@@ -113,6 +113,33 @@ execute "defaults write com.apple.screencapture location -string '$HOME/Desktop'
 # Save screenshots in PNG format (other options: BMP, GIF, JPG, PDF, TIFF)
 execute "defaults write com.apple.screencapture type -string 'png'" "Save screenshots as PNG"
 
+# Reserve Cmd+Shift+digits for AeroSpace. Keep only selection to file (Ctrl+Cmd+P).
+setup_screenshot_shortcuts() {
+  local disabled='<dict><key>enabled</key><false/></dict>'
+  local activate=/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings
+
+  # macOS 27 also registers Cmd+Shift+6 and Cmd+Option+Shift+4.
+  local -a extra=()
+  if (( $(sw_vers -productVersion | cut -d. -f1) >= 27 )); then
+    extra=(261 "$disabled" 262 "$disabled")
+  fi
+
+  # Full screen (28/29), selection (30/31), Touch Bar (181/182), toolbar (184/185).
+  # Parameters: ASCII p, virtual key P, Control | Command. Merge only these IDs.
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add \
+    28 "$disabled" 29 "$disabled" 31 "$disabled" \
+    181 "$disabled" 182 "$disabled" 184 "$disabled" 185 "$disabled" "${extra[@]}" \
+    30 '<dict><key>enabled</key><true/><key>value</key><dict>
+        <key>type</key><string>standard</string><key>parameters</key><array>
+        <integer>112</integer><integer>35</integer><integer>1310720</integer>
+        </array></dict></dict>' || return 1
+
+  if [[ -x "$activate" ]]; then
+    "$activate" -u
+  fi
+}
+execute "setup_screenshot_shortcuts" "Capture selection with Ctrl+Cmd+P; free Cmd+Shift+digits for AeroSpace"
+
 #==================================
 # Security
 #==================================
