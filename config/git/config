@@ -125,8 +125,6 @@
 [delta "line-numbers"]
     line-numbers-left-style = yellow
     line-numbers-right-style = yellow
-[credential]
-	helper = osxkeychain
 [gui]
 	fontui = -family \".SF NS\" -size 13 -weight normal -slant roman -underline 0 -overstrike 0
 	fontdiff = -family \"FiraCode Nerd Font\" -size 11 -weight normal -slant roman -underline 0 -overstrike 0

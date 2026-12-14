@@ -123,6 +123,10 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
   relative to the cwd, and `exit 1` would kill the parent setup if it were sourced.
   *Fixed: rewritten (uses `git -C`, `return`, fetch over https, push url over SSH) and enabled in
   `setup.sh`, which now also pulls instead of extracting the archive when `~/.dotfiles` is a repo.*
+- [x] **`config/git/config` set `credential.helper = osxkeychain` on every OS.** On Linux git
+  printed `'credential-osxkeychain' is not a git command` on HTTPS logins and saved nothing.
+  *Fixed: removed. macOS is unchanged (Homebrew's `etc/gitconfig` and Apple's CLT gitconfig
+  already set `osxkeychain`); Linux asks per HTTPS login. GitHub access uses the SSH key.*
 - [ ] **Two utils helpers check the wrong thing:**
   - `utils_macos.sh` → `yarn_install` checks the misspelled `$FORPACKAGEMULA`
   - `utils_ubuntu.sh` → `cargo_install` checks `snap_installed` instead of cargo
