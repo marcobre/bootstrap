@@ -90,6 +90,7 @@ install_development_tools() {
     print_section "Installing Development Tools"
     
     echo "$selected_tools" | grep -q "Git" && apk_install "git" "git"
+    echo "$selected_tools" | grep -q "Git" && apk_install "GitHub CLI" "github-cli"
     echo "$selected_tools" | grep -q "Python3" && apk_install "python3" "python3"
     echo "$selected_tools" | grep -q "JQ" && apk_install "jq" "jq"
     echo "$selected_tools" | grep -q "Neovim" && apk_install "neovim" "neovim"

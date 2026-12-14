@@ -41,6 +41,11 @@ execute "sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 
 curl -fsSL --silent https://repo.charm.sh/apt/gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/charm.gpg --yes &>/dev/null
 echo "deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *" | sudo tee /etc/apt/sources.list.d/charm.list &>/dev/null
 
+# GitHub CLI (cli.github.com, newer than the Ubuntu archive; the key is already binary)
+curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg &>/dev/null
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list &>/dev/null
+sudo chmod 644 /etc/apt/keyrings/githubcli-archive-keyring.gpg /etc/apt/sources.list.d/github-cli.list
+
 #==================================
 # Add repositories to apt
 #==================================
@@ -94,10 +99,11 @@ apt_install "heif-thumbnailer" "heif-thumbnailer"
 apt_install "gnupg" "gnupg"
 apt_install "dirmngr" "dirmngr"
 apt_install "wget" "wget"
-apt_install "pyhton3" "python3"
+apt_install "python3" "python3"
 apt_install "git" "git"
 apt_install "git-all" "git-all"
 apt_install "git-lfs" "git-lfs"
+apt_install "GitHub CLI" "gh"
 apt_install "apt-transport-https" "apt-transport-https"
 apt_install "software-properties-common" "software-properties-common"
 #apt_install "libgconf-2-4" "libgconf-2-4"

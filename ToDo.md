@@ -257,7 +257,7 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
 ### Stale URLs / names
 - [ ] **`scripts/settings.yml` is unused and still points to excalith.** Remove it or implement it.
 - [ ] **`config/fish/lite.config.fish` points to excalith.**
-- [ ] **Labels say `pyhton3`:** ubuntu, arch, alpine and wsl `setup_packages.sh`.
+- [x] **Labels say `pyhton3`:** ubuntu, arch, alpine and wsl `setup_packages.sh`. *Fixed.*
 - [x] **`verify_os` minimum Ubuntu is `20.04`,** but the README says 22.04+.
   *Fixed: `setup.sh` and README now both require macOS 15 and Ubuntu 24.04.*
 

@@ -185,6 +185,7 @@ install_development_tools() {
     if echo "$selected_tools" | grep -q "Git & Git Tools"; then
         pacman_install "git" "git"
         pacman_install "git-lfs" "git-lfs"
+        pacman_install "GitHub CLI" "github-cli"
     fi
     
     if echo "$selected_tools" | grep -q "Build Tools"; then

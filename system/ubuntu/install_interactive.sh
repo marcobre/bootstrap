@@ -180,6 +180,11 @@ setup_repositories() {
     curl -fsSL --silent https://repo.charm.sh/apt/gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/charm.gpg --yes &>/dev/null
     echo "deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *" | sudo tee /etc/apt/sources.list.d/charm.list &>/dev/null
 
+    # GitHub CLI (cli.github.com, newer than the Ubuntu archive; the key is already binary)
+    curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg &>/dev/null
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list &>/dev/null
+    sudo chmod 644 /etc/apt/keyrings/githubcli-archive-keyring.gpg /etc/apt/sources.list.d/github-cli.list
+
     # Add repositories
     apt_add_repo "Universe" "universe"
     apt_add_repo "Multiverse" "multiverse" 
@@ -197,6 +202,7 @@ install_development_tools() {
         apt_install "git" "git"
         apt_install "git-all" "git-all"
         apt_install "git-lfs" "git-lfs"
+        apt_install "GitHub CLI" "gh"
     fi
     
     if echo "$selected_tools" | grep -q "Build Essential"; then

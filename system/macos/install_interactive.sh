@@ -56,7 +56,7 @@ homebrew_categories_menu() {
 
 development_tools_menu() {
     gum choose --no-limit --cursor="→ " --height=15 --header="Select development tools:" \
-        "Git & Git Tools (git, git-lfs, lazygit)" \
+        "Git & Git Tools (git, git-lfs, gh, lazygit)" \
         "Version Control (git-delta, git-quick-stats)" \
         "Code Analysis (cloc, shellcheck)" \
         "Programming Languages (node, yarn, mono, gcc)" \
@@ -153,7 +153,8 @@ install_development_tools() {
     
     if echo "$selected_tools" | grep -q "Git & Git Tools"; then
         brew_install "git" "git"
-        brew_install "git-lfs" "git-lfs" 
+        brew_install "git-lfs" "git-lfs"
+        brew_install "GitHub CLI" "gh"
         brew_install "lazygit" "lazygit"
     fi
     

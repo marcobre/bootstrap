@@ -32,6 +32,11 @@ sudo chmod 644 /etc/apt/keyrings/gierens.gpg /etc/apt/sources.list.d/gierens.lis
 curl -fsSL --silent https://repo.charm.sh/apt/gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/charm.gpg &> /dev/null
 echo "deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *" | sudo tee /etc/apt/sources.list.d/charm.list &> /dev/null
 
+# GitHub CLI (cli.github.com, newer than the Ubuntu archive; the key is already binary)
+curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg &> /dev/null
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list &> /dev/null
+sudo chmod 644 /etc/apt/keyrings/githubcli-archive-keyring.gpg /etc/apt/sources.list.d/github-cli.list
+
 #==================================
 # Add repositories to apt
 #==================================
@@ -60,10 +65,11 @@ print_title "Install APT Packages"
 apt_install "curl" "curl"
 apt_install "wget" "wget"
 apt_install "unzip" "unzip"
-apt_install "pyhton3" "python3"
+apt_install "python3" "python3"
 apt_install "git" "git"
 apt_install "git-all" "git-all"
 apt_install "git-lfs" "git-lfs"
+apt_install "GitHub CLI" "gh"
 apt_install "cargo" "cargo"
 
 apt_install "tmux" "tmux"

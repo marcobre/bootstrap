@@ -25,10 +25,11 @@ apk_update
 print_title "Install apk Packages"
 
 apk_install "git" "git"
+apk_install "GitHub CLI" "github-cli"
 apk_install "curl" "curl"
 apk_install "wget" "wget"
 apk_install "unzip" "unzip"
-apk_install "pyhton3" "python3"
+apk_install "python3" "python3"
 apk_install "jq" "jq"
 
 apk_install "tmux" "tmux"
