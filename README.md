@@ -86,7 +86,7 @@ bash -c "$(wget --no-cache -qO - https://raw.githubusercontent.com/marcobre/boot
 ```
 
 ## Post-Installation
-At the end of the setup, `~/.dotfiles` becomes a git clone of this repository (fetch over https, push over SSH to `git@github.com:marcobre/bootstrap.git`). There is nothing to do manually. Pushing needs an SSH key that is registered with GitHub.
+At the end of the setup, `~/.dotfiles` becomes a git clone of this repository (fetch over https, push over SSH to `git@github.com:marcobre/bootstrap.git`). There is nothing to do manually. Pushing needs an SSH key that is registered with GitHub: if there is none, the setup creates one and uploads it with the GitHub CLI (`gh`). You only confirm a one-time code in the browser. Without `gh`, the key is copied to the clipboard and GitHub's key page opens.
 
 Running the one-liner again updates the clone (`git pull --rebase --autostash`) instead of extracting the archive, so local changes to the configs are kept.
 ## Using Dotfiles

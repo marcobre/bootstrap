@@ -119,6 +119,12 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
   `ssh -T git@github.com` already works. Otherwise it reuses or creates `~/.ssh/dotfiles_<OS>`,
   adds one `Host github.com` block (only once), copies the public key, opens GitHub's key page and
   retries the check. Enabled in `setup.sh` after the git credentials step.*
+- [x] **`generate_ssh.sh`: the key had to be pasted into GitHub's web page by hand.**
+  *Fixed: gh is installed on all OSes and uploads the key (`gh auth login -p ssh -w -s
+  admin:public_key --skip-ssh-key`, device-flow code in the browser, then `gh ssh-key add`).
+  An existing login without the scope gets `gh auth refresh`; a key that is already on the
+  account (`gh api user/keys`) is not uploaded again. No gh or a gh error: old clipboard +
+  key page flow. Not tested on a real machine yet.*
 - [x] **`init_dotfile_repo.sh` resolves its path wrong and exits.** It runs `cd ../../`
   relative to the cwd, and `exit 1` would kill the parent setup if it were sourced.
   *Fixed: rewritten (uses `git -C`, `return`, fetch over https, push url over SSH) and enabled in
