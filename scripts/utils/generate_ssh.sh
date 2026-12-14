@@ -5,6 +5,8 @@
 # Does nothing when `ssh -T git@github.com` already works (existing key, ssh agent, ...).
 # The key is uploaded with the GitHub CLI (device-flow login, no copy/paste); without gh,
 # or if gh fails, the key is copied and GitHub's key page opens instead.
+# The same key then signs commits and tags (setup_commit_signing, also on machines where
+# SSH already worked) and is added to GitHub as a signing key ("Verified" badge).
 # Sourced by setup.sh and run by `dotfiles` -> Generate -> Generate SSH ("--skip" = don't
 # ask first), so it must `return`, never `exit`. Pattern from alrra/dotfiles.
 # The gh calls run in the main shell, not via `execute`: the login needs the terminal.
@@ -55,42 +57,89 @@ copy_public_key() {
     fi
 }
 
-# gh is logged in to github.com with a token that may read/add SSH keys
-# (admin:public_key). Logs in or adds the scope when needed.
+# gh is logged in to github.com with a token that may read/add SSH authentication keys
+# (admin:public_key) and SSH signing keys (admin:ssh_signing_key). Logs in or adds the
+# scopes when needed.
 gh_ready() {
     cmd_exists "gh" || return 1
 
     if ! gh auth status -h github.com &>/dev/null; then
         print_warning "Log in to GitHub: confirm the code shown below in the browser"
-        gh auth login -h github.com -p ssh -w -s admin:public_key --skip-ssh-key || return 1
+        gh auth login -h github.com -p ssh -w -s admin:public_key,admin:ssh_signing_key \
+            --skip-ssh-key || return 1
     fi
 
-    # Listing keys fails without the scope (older login): add it
-    if ! gh api user/keys &>/dev/null; then
+    # Listing keys fails without the scopes (older login): add them
+    if ! gh api user/keys &>/dev/null || ! gh api user/ssh_signing_keys &>/dev/null; then
         print_warning "gh needs permission to manage SSH keys: confirm the code in the browser"
-        gh auth refresh -h github.com -s admin:public_key || return 1
+        gh auth refresh -h github.com -s admin:public_key,admin:ssh_signing_key || return 1
     fi
 }
 
 # Is this key already on the GitHub account? Compares the key data, not the comment.
+# $2 = API list: user/keys (authentication) or user/ssh_signing_keys (signing)
 gh_key_uploaded() {
     local blob
     blob="$(awk '{print $2}' "$1")"
-    gh api user/keys --jq '.[].key' 2>/dev/null | awk '{print $2}' | grep -qxF "$blob"
+    gh api "$2" --jq '.[].key' 2>/dev/null | awk '{print $2}' | grep -qxF "$blob"
 }
 
+# $1 = public key, $2 = authentication | signing
 upload_key_with_gh() {
-    local pub="$1"
+    local pub="$1" type="$2" list="user/keys"
+    [ "$type" = "signing" ] && list="user/ssh_signing_keys"
 
     gh_ready || return 1
 
-    if gh_key_uploaded "$pub"; then
-        print_success "The key is already on GitHub, skipping upload"
+    if gh_key_uploaded "$pub" "$list"; then
+        print_success "The $type key is already on GitHub, skipping upload"
         return 0
     fi
 
-    gh ssh-key add "$pub" --title "$USER@$(hostname -s)" --type authentication >/dev/null
-    print_result $? "Upload public key to GitHub (gh)"
+    gh ssh-key add "$pub" --title "$USER@$(hostname -s)" --type "$type" >/dev/null
+    print_result $? "Upload $type key to GitHub (gh)"
+}
+
+# Sign commits and tags with the SSH key (git 2.34+). Written to .gitconfig.local because
+# the key path differs per OS and commit.gpgsign without a key would break every commit.
+setup_commit_signing() {
+    local pub="$1"
+    local cfg="$HOME/.config/git/.gitconfig.local"
+    local signers="$HOME/.config/git/allowed_signers"
+    local current email
+
+    print_title "Commit signing (SSH key)"
+
+    # Respect a signing key that was set up some other way (e.g. GPG)
+    current="$(git config --global --includes --get user.signingkey 2>/dev/null)"
+    if [ -n "$current" ] && [ "$current" != "$pub" ]; then
+        print_success "Commit signing already uses $current, not changing it"
+        return 0
+    fi
+
+    mkdir -p "$(dirname "$cfg")"
+    git config -f "$cfg" gpg.format ssh \
+        && git config -f "$cfg" user.signingkey "$pub" \
+        && git config -f "$cfg" commit.gpgsign true \
+        && git config -f "$cfg" tag.gpgsign true
+    print_result $? "Sign commits and tags with $pub" || return 1
+
+    # Lets `git log --show-signature` verify own commits locally
+    email="$(git config --global --includes --get user.email 2>/dev/null)"
+    if [ -n "$email" ]; then
+        touch "$signers"
+        grep -qF "$(awk '{print $2}' "$pub")" "$signers" \
+            || printf '%s namespaces="git" %s\n' "$email" "$(cut -d' ' -f1,2 "$pub")" >>"$signers"
+        git config -f "$cfg" gpg.ssh.allowedSignersFile "$signers"
+        print_result $? "Add the key to $signers"
+    else
+        print_warning "No git email set: skipped $signers (run Generate Git credentials, then this again)"
+    fi
+
+    # GitHub shows commits as "Verified" only if the key is also added as a signing key
+    if ! upload_key_with_gh "$pub" "signing"; then
+        print_warning "Add $pub as a *Signing Key* at https://github.com/settings/ssh/new"
+    fi
 }
 
 # Fallback without gh: clipboard + GitHub's key page
@@ -115,6 +164,12 @@ generate_ssh() {
 
     if github_ssh_works; then
         print_success "GitHub accepts an SSH key from this machine"
+        # Machines set up before signing existed: add it for the dotfiles key
+        if [ -f "$key.pub" ]; then
+            setup_commit_signing "$key.pub"
+        else
+            print_warning "No $key.pub: commit signing not set up"
+        fi
         return 0
     fi
 
@@ -141,7 +196,7 @@ generate_ssh() {
     fi
     add_ssh_config "$key"
 
-    if ! upload_key_with_gh "$key.pub"; then
+    if ! upload_key_with_gh "$key.pub" "authentication"; then
         cmd_exists "gh" && print_warning "gh could not upload the key, falling back to the manual way"
         upload_key_manually "$key.pub"
     fi
@@ -154,6 +209,8 @@ generate_ssh() {
         fi
     done
     print_success "GitHub accepts the SSH key"
+
+    setup_commit_signing "$key.pub"
 }
 
 generate_ssh "$@"

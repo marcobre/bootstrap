@@ -125,6 +125,15 @@ Priority: **P1** = breaks a fresh install on an actively used OS (macOS, Ubuntu,
   An existing login without the scope gets `gh auth refresh`; a key that is already on the
   account (`gh api user/keys`) is not uploaded again. No gh or a gh error: old clipboard +
   key page flow. Not tested on a real machine yet.*
+- [x] **Commits were not signed.** *Added: `generate_ssh.sh` → `setup_commit_signing` signs commits
+  and tags with the SSH key (`gpg.format ssh`, `user.signingkey`, `commit/tag.gpgsign`,
+  `gpg.ssh.allowedSignersFile`) in `.gitconfig.local`, also on machines where SSH already worked,
+  and uploads the key as a signing key with gh (extra scope `admin:ssh_signing_key`). An existing
+  `user.signingkey` (e.g. GPG) is kept. Not tested against GitHub yet.*
+- [x] **`generate_git_creds.sh` overwrote `.gitconfig.local`** with `>`, so a re-run deleted every other
+  setting there. *Fixed: `git config -f` sets only `user.name`/`user.email`.*
+- [ ] **GPG is no longer needed for signing:** GPG Suite (macOS cask) and the broken
+  `generate_gpg.sh` could be dropped. Owner decides.
 - [x] **`init_dotfile_repo.sh` resolves its path wrong and exits.** It runs `cd ../../`
   relative to the cwd, and `exit 1` would kill the parent setup if it were sourced.
   *Fixed: rewritten (uses `git -C`, `return`, fetch over https, push url over SSH) and enabled in
