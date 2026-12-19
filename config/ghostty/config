@@ -70,8 +70,6 @@ macos-titlebar-style = hidden
 
 #macos-window-shadow = false  # disabled by ghostty-config: back to the default
 
-#macos-window-shadow = false  # disabled by ghostty-config: back to the default
-
 focus-follows-mouse = true
 
 quit-after-last-window-closed = true

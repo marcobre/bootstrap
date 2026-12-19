@@ -1,0 +1,265 @@
+# This is an example of valid feeds file for Newsraft.
+
+# Lines with # character at the beginning are comments - they are ignored.
+
+# To subscribe to a feed, you have to add a line with its URL:
+#http://example.org/feed1.xml
+
+# If you want to assign a custom name to the feed,
+# put a double quoted string after its URL:
+#http://example.org/feed2.xml "Faculty notifications"
+
+# Lines with @ character at the beginning are section declarations,
+# they are used to organize your feed entries and process them in groups.
+# All feed entries after this declaration will belong to this section.
+#@ News Reports
+#http://example.org/feed3.xml "Local news"
+
+# This feed entry belongs to the "News Reports" section:
+#http://example.org/feed4.xml "Global news"
+
+# Another section declaration will cause next feed entries to be added to the
+# corresponding section. Thus, the following feed entries will not belong to
+# the "News Reports" section, but to the "Blog Posts" section.
+
+# As you might have noticed, feeds http://example.org/feed1.xml and
+# http://example.org/feed2.xml don't belong to any section; but actually they
+# do - all feed entries are de facto included in the "Global" section (even
+# those that have been assigned to section by a section declaration).
+# Therefore, to continue adding feed entries without being included in previous
+# section, you must declare the beginning of the "Global" section:
+@ Global
+http://example.org/feed7.xml "Weather warnings"
+
+@ Youtube
+https://www.youtube.com/feeds/videos.xml?channel_id=UCkf4VIqu3Acnfzuk3kRIFwA "gotbletu"                              #gobletu
+https://www.youtube.com/feeds/videos.xml?channel_id=UCYeiozh-4QwuC1sjgCmB92w "DevOps"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCDAck-gFPTrgTx_qp59-bQA "Mischa van den Burg"
+
+https://www.youtube.com/feeds/videos.xml?channel_id=UC5UAwBUum7CPN5buc-_N1Fw "The Linux Experiment"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCAiiOTio8Yu69c3XnR7nQBQ "System Crafters"
+
+https://www.youtube.com/feeds/videos.xml?channel_id=UCwHwDuNd9lCdA7chyyquDXw "Bread on Penguins"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCMnULQ6F6kLDAHxofDWIbrw "Pirate Software"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCo71RUe6DX4w-Vd47rFLXPg "typecrafr_dev"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCbftBe1WNc1MBP_bWPDUHXg "Bastel Nerd"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCVls1GmFKf6WlTraIb_IaJg "distrotube"                            #distrotube
+https://www.youtube.com/feeds/videos.xml?channel_id=UCZiL6BoryLWxyapUuVYW27g "avg Linux User"                        #avg linux user
+https://www.youtube.com/feeds/videos.xml?channel_id=UCg6gPGh8HU2U01vaFCAsvmQ "Chris Titus"                           #chris titus
+https://www.youtube.com/feeds/videos.xml?channel_id=UCVk4b-svNJoeytrrlOixebQ "TheVimeagen"                           #TheVimeagen
+https://www.youtube.com/feeds/videos.xml?channel_id=UCLGY6_j7kZfA1dmmjR1J_7w "The Morpheus Tutorials"                #The Morpheus Tutorials
+https://www.youtube.com/feeds/videos.xml?channel_id=UCZNhwA1B5YqiY1nLzmM0ZRg "Christian Lempa"                       #chris lempa
+https://www.youtube.com/feeds/videos.xml?channel_id=UCS97tchJDq17Qms3cux8wcA "Chris at machine"                      #chris at machine
+https://www.youtube.com/feeds/videos.xml?channel_id=UCUuWlKrLVaR6_yTckhLG7hg "Linux Leech"                           #linux leech
+https://www.youtube.com/feeds/videos.xml?channel_id=UCld68syR8Wi-GY_n4CaoJGA "Brodie"                                #Brodie
+https://www.youtube.com/feeds/videos.xml?channel_id=UC7YOGHUfC1Tb6E4pudI9STA "Mental Outlaw"                         #Mental Outlaw
+https://www.youtube.com/feeds/videos.xml?channel_id=UCngn7SVujlvskHRvRKc1cTw "Bugs Writer"                           #Bugs Writer
+https://www.youtube.com/feeds/videos.xml?channel_id=UCorzANoC3fX9VVefJHM5wtA "Mick Janetakis"                        #Nick Janetakis
+https://www.youtube.com/feeds/videos.xml?channel_id=UCmO_G49F6QTFS5CPUfuQADg "Spartan Cup Of Linux"                  #Sparty Cup of Linux
+https://www.youtube.com/feeds/videos.xml?channel_id=UCsnGwSIHyoYN0kiINAGUKxg "Wolf Gang"                             #Wolf Gang
+https://www.youtube.com/feeds/videos.xml?channel_id=UC2eYFnH61tmytImy1mTYvhA "Luke Smith"                            #Luke Smith
+https://www.youtube.com/feeds/videos.xml?channel_id=UCi8XrDg1bK_MJ0goOnbpTMQ "Budlabs"                               #Budlabs
+https://www.youtube.com/feeds/videos.xml?channel_id=UCJYVW4HVrMWpUvvsjPQc8-Q "Dorian Dot Slash"                      #Dorian Dot Slash
+https://www.youtube.com/feeds/videos.xml?channel_id=UCJetJ7nDNLlEzDLXv7KIo0w "Gavin Freeborn"                        #Gavin Freeborn
+https://www.youtube.com/feeds/videos.xml?channel_id=UCJdmdUp5BrsWsYVQUylCMLg "Arco Linux"                            #Arco Linux
+https://www.youtube.com/feeds/videos.xml?channel_id=UCfLsPYDDrGaFc9XhfDM-ktA "Null Byte"                             #Null Byte
+https://www.youtube.com/feeds/videos.xml?channel_id=UCSQYuWtcINqtwG3n6Vvb-0w "Mario"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCXuqSBlHAE6Xw-yeJA0Tunw "Linus Tech Tips"
+https://www.youtube.com/feeds/videos.xml?channel_id=UC9-y-6csu5WGm29I7JiwpnA "Computerphile"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCp3yVOm6A55nx65STpm3tXQ "Craft Computing"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCVS6ejD9NLZvjsvhcbiDzjw "Crosstalk Solutions"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCR-DXc1voovS8nhAvccRZhg "Jeff Geerling"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCHkYOD-3fZbuGhwsADBd9ZQ "Lawrence Systems"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCxQKHvKbmSzGMvUrVtJYnUA "Learn Linux TV"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCOWcZ6Wicl-1N34H0zZe38w "Level1Linux"
+https://www.youtube.com/feeds/videos.xml?channel_id=UC4w1YQAJMWOz4qtxinq55LQ "Level1Techs"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCgTNupxATBfWmfehv21ym-g "Null Byte"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCW6xlqxSY3gGur4PkGPEUeA "Seytonic"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCy0tKL1T7wFoYcxCe0xjN6Q "Technology Connections"
+https://www.youtube.com/feeds/videos.xml?channel_id=UClRwC5Vc8HrB6vGx6Ti-lhA "Technology Connextras"
+
+@ Youtube Comedy
+https://www.youtube.com/feeds/videos.xml?channel_id=UCtUqetWlf7GCvbbAqhI8fnA "i know i am awesome"                   #i know i am awesome
+https://www.youtube.com/feeds/videos.xml?channel_id=UCOOMgoGO9PwAb65v6Zyj43w "Nik Tek"                               #Nik Tek
+https://www.youtube.com/feeds/videos.xml?channel_id=UCeeFfhMcJa1kjtfZAGskOCA "Technlinked"                           #Technlinked
+https://www.youtube.com/feeds/videos.xml?channel_id=UCeE3lj6pLX_gCd0Yvns517Q "oozy man"                              #oozy man
+https://www.youtube.com/feeds/videos.xml?channel_id=UCqwUrj10mAEsqezcItqvwEw "BB Ki Vines"                           #BB Ki Vines
+@ Youtube Unsorted
+
+https://www.youtube.com/feeds/videos.xml?channel_id=UCFzWAEPDGiY34bGpwM_DWmA "Resonant arc"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCY3A_5R_m3PXCn5XDhvBBsg "Architect of Games"
+https://www.youtube.com/feeds/videos.xml?playlist_id=PLc38fcMFcV_s7Lf6xbeRfWYRt7-Vmi_X9 "Game Maker's Toolkit"
+https://www.youtube.com/feeds/videos.xml?playlist_id=PL1cvljv8vQmQOpPYEoDelidg4A3SciA-B "Gamer's little playground - Game Movies"
+https://www.youtube.com/feeds/videos.xml?channel_id=UC0fDG3byEcMtbOqPMymDNbw "Noclip - Video Game Documentaries"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCJfJWct8jN1RpCuVWk3zHTA "Daryl Talks Games"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCNOVwMpD-5A1xzcQGbIHNeA "Design Docs"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCtGoikgbxP4F3rgI9PldI9g "Super Eyepatch Wolf"
+#https://www.youtube.com/feeds/videos.xml?channel_id=UCv3LuuW8auzYw1SdLmiLRAw "Totally Not Mark"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCPlWv88ZRMxCcK3BGjrX7ew "Writing on Games"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCBs2Y3i14e1NWQxOGliatmg "Mother's Basement"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCxO_ya-RmAXCXJCU54AxYFw "New Frame Plus"
+
+https://www.youtube.com/feeds/videos.xml?channel_id=UCKSBKWkibm8r1St0x-l8QmQ "Ideal Setup"
+@ Reddit
+https://www.reddit.com/r/bash.rss "linux bash"
+https://www.reddit.com/r/neovim.rss "neovim"
+https://www.reddit.com/r/usefulscripts.rss "Useful Scripts"
+https://www.reddit.com/r/hyprland/.rss "Hyprland"
+https://www.reddit.com/r/opensource/.rss "OpenSource"
+https://www.reddit.com/r/commandline/.rss "commandline"
+https://www.reddit.com/r/archlinux/.rss "Arch Reddit"
+https://www.reddit.com/user/C4rnAg3.rss "Bangladeshi Bash"
+https://www.reddit.com/user/lawrencesystems/m/homelab/.rss "homelab subreddits curated by /u/lawrencesystems"
+https://www.reddit.com/user/lawrencesystems/m/linux/.rss "linux subreddits curated by /u/lawrencesystems"
+https://www.reddit.com/user/lawrencesystems/m/support/.rss "support subreddits curated by /u/lawrencesystems"
+
+@ Blogs
+https://www.archlinux.org/feeds/news/ "Archlinux Blog"
+https://opensource.com/taxonomy/term/6803/feed "Opensource.com"
+https://www.howtogeek.com/feed/ "howtogeek"
+https://www.topbug.net/blog/category/unix-variants/gnu-linux/feed/ "TopBugs"
+http://lukesmith.xyz/rss.xml "Luke Smith Blog"
+https://blog.fefe.de/rss.xml?html "Fefe Blog"
+https://alternativlos.org/alternativlos.rss "Blog alternativlos"
+https://www.lesswrong.com/feed.xml?view=curated-rss "Blog LessWrong 2.0 Curated"
+https://guru.multimedia.cx/feed/ "Lair Of The Multimedia Guru"
+https://mjg59.dreamwidth.org/data/rss "Matthew Garrett - Dreamwidth Studios"
+http://allanmcrae.com/feed/ "Allan McCrae"
+
+@ Podcasts
+https://feeds.fireside.fm/woff/rss "Watch Out for Fireballs"
+https://retronauts.libsyn.com/rss "Retronauts"
+https://feeds.soundcloud.com/users/soundcloud:users:28089755/sounds.rss "State of the arc (Resonant arc podcast)"
+http://feeds.feedburner.com/themothpodcast "The Moth"
+
+@ Coding
+https://lore.kernel.org/kernelnewbies/new.atom "Kernel Newbies Mailing List"
+http://nullprogram.com/feed "Chris Wellons - null program"
+http://www.kroah.com/log/index.rss "Greg Kroah-Hartman - linux kernel monkey log"
+https://lkml.org/rss.php "Linux Kernel Mailing List"
+# https://github.com/alyptik.private.atom?token=AOoGngGUPMOcRMk5QT_z7JCXV0eGOcGuks66JAODwA== "Coding" "~GitHub Stars"
+#https://github.com/alyptik.private.atom?token=AOoGngGUPMOcRMk5QT_z7JCXV0eGOcGuks66JAODwA== "Coding" "~GitHub Activity"
+https://jvns.ca/atom.xml "Julia Evans"
+https://lobste.rs/rss "Lobsters"
+http://nedbatchelder.com/blog/rss.xml "Ned Batchelder's blog"
+http://matt.might.net/articles/feed.rss "Matt Might's blog"
+
+@ Linux
+
+http://feeds.feedburner.com/Phoronix "Phoronix"
+https://www.archlinux.org/feeds/news/ "Arch Linux News"
+http://lwn.net/headlines/newrss "LWN"
+http://www.linuxjournal.com/node/feed "Linux Journal"
+http://www.linuxinsider.com/perl/syndication/rssfull.pl "LinuxInsider"
+#https://stackoverflow.com/jobs/feed?r=true&tl=c+c%2b%2b+perl+python+ "~StackOverflow Jobs"
+#https://stackoverflow.com/jobs/feed?r=true&tl=c+kernel+ "~StackOverflow C Jobs"
+https://www.ghacks.net/category/operating-systems/linux/feed/ "gHacks Linux"
+https://www.omgubuntu.co.uk/feed "omgubuntu"
+
+@ Politik
+
+https://schwarzerpfeil.de/feed/ "Schwarzerpfeil"
+https://netzpolitik.org/feed/ "Netzpolitik.org"
+https://lowerclassmag.com/feed/ "lowerclassmag"
+https://crimethinc.com/feed "crimethinc"
+https://www.heise.de/tp/news-atom.xml "Heise News"
+https://revoltmag.org/feeds/articles.rss "Revoltmag"
+https://publish.barrikade.info/spip.php?page=backend "Barrikade"
+https://enough-is-enough14.org/feed/ "Enough Is Enough"
+https://www.ajourmag.ch/feed/ "ajourmag.ch"
+https://www.xn--untergrund-blttle-2qb.ch/rss/aktuelle_artikel.rss "XN Untergrund"
+https://www.graswurzel.net/gwr/feed/ "Graswurzel"
+https://steigerlegal.ch/feed/ "Steigerlegal.ch"
+https://www.antifainfoblatt.de/rss.xml "antifainfoblatt"
+https://perspektive-online.net/feed/ "perspektive-online"
+https://pluralistic.net/feed/ "Pluralistic: Daily links from Cory Doctorow"
+
+@ IT
+https://insanity.industries/index.xml "Insanity"
+https://solar.lowtechmagazine.com/feeds/all-en.atom.xml "solar lowtech"
+https://inside-it.ch/rss.xml "inside-IT"
+https://blog.wesleyac.com/feed.xml "wesleyac"
+https://www.theguardian.com/uk/technology/rss "theguardian"
+https://hnrss.org/frontpage "Hacker News"
+https://linuxiac.com/feed/ "Linuxiac"
+https://www.basicthinking.de/blog/feed/ "basicthinking"
+https://rss.golem.de/rss.php?feed=RSS2.0 "golem"
+https://www.zdnet.de/feed/ "zdnet"
+http://feeds.feedburner.com/linuxnewsde?fmt=xml "linuxnewsde"
+https://www.heise.de/rss/heise-atom.xml "Heise"
+https://feeds.feedburner.com/netzwelt "Netzwelt"
+https://scheible.it/feed/ "Scheible IT"
+https://hackaday.com/blog/feed/ "hackaday"
+http://feeds.arstechnica.com/arstechnica/index "arstechnica"
+https://t3n.de/rss.xml "t3n"
+https://www.theregister.com/headlines.atom "theregister"
+https://paper.wf/kubikpixel/feed/ "kubikpixel"
+https://mialikescoffee.com/feed.xml "mialikescoffee"
+https://itsfoss.com/rss/ "It's FOSS"
+
+@ Security
+https://www.ghacks.net/feed "gHacks"
+https://threatpost.com/feed "threatpost"
+https://www.welivesecurity.com/deutsch/feed/ "welivesecurity"
+https://micahflee.com/feed.xml "micahflee"
+https://secret.club/feed "Secret.club"
+http://www.blackmoreops.com/feed/ "blackmoreops"
+https://www.dr-datenschutz.de/feed/ "dr-datenschutz"
+https://mobilsicher.de/feed "mobilsicher"
+https://www.kuketz-blog.de/feed/ "kuketz-blog"
+https://tarnkappe.info/feed/ "tarnkappe"
+https://blog.fdik.org/rss "fdik"
+https://www.schneier.com/feed/atom/ "schneier"
+https://www.privacyinternational.org/rss.xml "privacyinternational"
+https://krebsonsecurity.com/feed/ "Krebs on Security"
+http://feeds.feedburner.com/GoogleOnlineSecurityBlog "Google Online Security Blog"
+https://0dayfans.com/feed.rss "0day Fans"
+@ News
+#https://www.infosperber.ch/inc/rss.cfm "News"
+https://infosperber.ch/shoutemfeed "infosperber"
+#https://www.woz.ch/t/startseite/feed "woz.ch"
+#https://rss.sueddeutsche.de/app/service/rss/alles/index.rss?output=rss "News"
+https://rss.sueddeutsche.de/alles "sueddeutsche"
+https://www.handelsblatt.com/contentexport/feed/schlagzeilen "handelsblatt"
+#https://rss.orf.at/news.xml "orf"
+#https://www.srf.ch/news/bnf/rss/1646 "srf"
+https://www.spiegel.de/schlagzeilen/index.rss "Spiegel"
+https://partner-feeds.publishing.tamedia.ch/rss/landbote/ticker "Landbote"
+https://www.theverge.com/rss/index.xml "TheVerge"
+https://www.derstandard.at/rss "derstandard"
+https://amerika21.de/feed "amerika21"
+
+@ Musik
+https://www.prettyinnoise.de/feed "prettyinnoise"
+http://kaput-mag.com/de/feed/ "kaput-mag"
+https://www.deaf-forever.de/feed "deaf-forever"
+
+
+
+# You can subscribe to any feed you can get through a command. For
+# example, if you can get a Gemini atom feed with the program
+# 'gemget', then you might do this (note the silencing flags, so you
+# don't spook the terminal while newsraft is running).
+#$(gemget -sq gemini://example.org/feed8.xml) "Reasons to use Gemini"
+
+
+
+
+https://haircutfish.com/feed.xml "Haircutfish"
+https://liliputing.com/feed/ "Liliputing"
+https://2.5admins.com/feed/podcast "2.5 Admins"
+https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/cf0c25ad-cf01-4da5-ae1c-b0fc015f790e/53ed270b-7147-4f70-81c2-b0fc015fe4ed/podcast.rss "Better Offline Podcast"
+https://www.bleepingcomputer.com/feed/ "BleepingComputer"
+https://hackaday.com/blog/feed/ "Blog – Hackaday"
+https://blog.talosintelligence.com/rss/ "Cisco Talos Blog"
+https://www.citationneeded.news/rss/ "Citation Needed"
+https://databreaches.net/feed/ "DataBreaches.net"
+https://doublepulsar.com/feed "DoublePulsar - Kevin Beaumont @GossiTheDog"
+https://us8.campaign-archive.com/feed?u=686728f858576ae4cd7b33bde&id=4cdcfbadcc "Lawrence Systems Email Newsletter"
+https://www.reddit.com/.rss?feed=1760a98db8f27b2f0880710acdbffc7e61a435b9&user=lawrencesystems "Lawrencesystems Reddit"
+https://www.techdirt.com/feed/ "Techdirt"
+https://thedfirreport.com/feed/ "The DFIR Report"
+https://www.theregister.com/headlines.atom "The Register"
+https://therecord.media/feed "The Record from Recorded Future News"
+https://risky.biz/feeds/risky-business-news/ "Risky Bulletin"
+https://www.huntress.com/blog/rss.xml "Huntress Blog"
