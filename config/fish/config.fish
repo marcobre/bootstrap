@@ -3,6 +3,14 @@ set fish_path $HOME/.config/fish
 set fish_greeting
 set fish_color_valid_path
 
+# Fish timestamps entries, skips leading spaces and keeps sessions separate.
+# Flush pending writes after each command without merging other panes.
+if status is-interactive; and not set -q fish_private_mode
+    function __dotfiles_history_save --on-event fish_postexec
+        builtin history save
+    end
+end
+
 . ~/.config/bash/aliases.bash
 . $fish_path/export.fish
 . $fish_path/bindings.fish

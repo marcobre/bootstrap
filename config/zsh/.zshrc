@@ -39,6 +39,13 @@ export COLUMNS=80
 export BAT_PAGER="less -RF"
 export BAT_THEME="ansi"
 
+# History: keep repeated commands for histreel and navigation local to each pane
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=100000
+SAVEHIST=100000
+unsetopt SHARE_HISTORY INC_APPEND_HISTORY
+setopt EXTENDED_HISTORY INC_APPEND_HISTORY_TIME
+setopt HIST_IGNORE_SPACE HIST_FIND_NO_DUPS HIST_REDUCE_BLANKS
 
 # Setup FASD
 #eval "$(fasd --init auto)"

@@ -53,11 +53,6 @@ alias yt="youtube-dl -ic"
 alias yta="youtube-dl -xic"
 alias starwars="telnet towel.blinkenlights.nl"
 
-# History
-alias h="history -15"    # last 10 history commands
-alias hc="history -c"    # clear history
-alias hg="history | rg " # +command
-
 # move to Second Brain
 alias sb="cd ~/Sync/Obsidian/ && ls -a"
 

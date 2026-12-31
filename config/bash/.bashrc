@@ -37,6 +37,24 @@ export COLUMNS=80
 export BAT_PAGER="less -RF"
 export BAT_THEME="ansi"
 
+# History: keep repeats for histreel, but skip commands starting with a space.
+HISTFILE="$HOME/.bash_history"
+HISTSIZE=100000
+HISTFILESIZE=100000
+HISTTIMEFORMAT='%F %T '
+HISTCONTROL=ignorespace
+shopt -s histappend
+
+# Append after each command without importing history from other panes.
+# Preserve the exit status for Starship and existing prompt hooks.
+_dotfiles_history_append() {
+  local last_status=$?
+  builtin history -a
+  return "$last_status"
+}
+if [[ $- == *i* && ${PROMPT_COMMAND-} != *_dotfiles_history_append* ]]; then
+  PROMPT_COMMAND="_dotfiles_history_append"$'\n'"${PROMPT_COMMAND-}"
+fi
 
 # Setup FASD
 eval "$(fasd --init auto)"
