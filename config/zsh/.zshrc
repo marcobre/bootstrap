@@ -53,9 +53,16 @@ setopt HIST_IGNORE_SPACE HIST_FIND_NO_DUPS HIST_REDUCE_BLANKS
 # Setup Antigen
 source "$HOME/.config/antigen.zsh"
 
+# Let Zsh generate and group candidates; fzf-tab handles selection.
+zstyle ':completion:*' verbose yes
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}'
+
 # Setup Plugins
 #antigen bundle wfxr/forgit
 antigen bundle unixorn/fzf-zsh-plugin@main
+[ -f ~/.fzf/.fzf.zsh ] && source ~/.fzf/.fzf.zsh
+antigen bundle Aloxaf/fzf-tab
 antigen bundle zsh-users/zsh-autosuggestions
 antigen bundle zsh-users/zsh-syntax-highlighting
 antigen bundle leophys/zsh-plugin-fzf-finder
@@ -66,12 +73,18 @@ antigen apply
 ZSH_HIGHLIGHT_STYLES[path]=none
 ZSH_HIGHLIGHT_STYLES[path_prefix]=none
 
+# Avoid competing menus; retain native selection if fzf-tab is unavailable.
+if (( $+functions[enable-fzf-tab] )); then
+  zstyle ':completion:*' menu no
+else
+  zstyle ':completion:*' menu select
+fi
+
 # Setup FZF
-[ -f ~/.fzf/.fzf.zsh ] && source ~/.fzf/.fzf.zsh
 
 # export FZF_TMUX=1
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore --hidden --follow --glob "!.git/*"'
-export FZF_CTRL_T_OPTS='fzf --preview "bat --style=numbers --color=always --line-range :500 {}"'
+export FZF_CTRL_T_OPTS='--preview "bat --style=numbers --color=always --line-range :500 {}"'
 export FZF_CTRL_R_OPTS="--preview 'echo {}' --preview-window down:3:hidden:wrap"
 
 # Easy navigation
